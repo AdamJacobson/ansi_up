@@ -26,6 +26,7 @@ interface TextWithAttr {
     faint:boolean;
     italic: boolean;
     underline: boolean;
+    strikethrough: boolean;
     text:string;
 }
 
@@ -70,6 +71,7 @@ export class AnsiUp
     private faint:boolean;
     private italic: boolean;
     private underline:boolean;
+    private strikethrough:boolean;
     private _use_classes:boolean;
 
     private _csi_regex:RegExp;
@@ -86,6 +88,7 @@ export class AnsiUp
     private _faintStyle:string;
     private _italicStyle:string;
     private _underlineStyle:string;
+    private _strikethroughStyle:string;
 
 
     constructor()
@@ -98,6 +101,7 @@ export class AnsiUp
         this.faint = false;
         this.italic = false;
         this.underline = false;
+        this.strikethrough = false;
         this.fg = this.bg = null;
 
         this._buffer = '';
@@ -109,6 +113,7 @@ export class AnsiUp
         this.faintStyle       = 'opacity:0.7';
         this.italicStyle      = 'font-style:italic';
         this.underlineStyle   = 'text-decoration:underline'
+        this.strikethroughStyle   = 'text-decoration:line-through'
     }
 
     set use_classes(arg:boolean)
@@ -149,6 +154,8 @@ export class AnsiUp
     get italicStyle():string       { return this._italicStyle;          }
     set underlineStyle(arg:string) {        this._underlineStyle = arg; }
     get underlineStyle():string    { return this._underlineStyle;       }
+    set strikethroughStyle(arg:string) {        this._strikethroughStyle = arg; }
+    get strikethroughStyle():string    { return this._strikethroughStyle;       }
 
 
     private setup_palettes():void
@@ -593,7 +600,16 @@ export class AnsiUp
     }
 
     private with_state(pkt:TextPacket):TextWithAttr {
-        return { bold: this.bold, faint: this.faint, italic: this.italic, underline: this.underline, fg: this.fg, bg: this.bg, text: pkt.text };
+        return {
+            bold: this.bold,
+            faint: this.faint,
+            italic: this.italic,
+            underline: this.underline,
+            strikethrough: this.strikethrough,
+            fg: this.fg,
+            bg: this.bg,
+            text: pkt.text
+        };
     }
 
     private process_ansi(pkt:TextPacket)
@@ -620,15 +636,18 @@ export class AnsiUp
               this.faint     = false;
               this.italic    = false;
               this.underline = false;
+              this.strikethrough = false;
 
           } else if (num ===  1) { this.bold      = true;
           } else if (num ===  2) { this.faint     = true;
           } else if (num ===  3) { this.italic    = true;
           } else if (num ===  4) { this.underline = true;
+          } else if (num ===  9) { this.strikethrough = true;
           } else if (num === 21) { this.bold      = false;
           } else if (num === 22) { this.faint     = false; this.bold = false;
           } else if (num === 23) { this.italic    = false;
           } else if (num === 24) { this.underline = false;
+          } else if (num === 29) { this.strikethrough = false;
 
           } else if (num === 39) { this.fg = null;
           } else if (num === 49) { this.bg = null;
@@ -688,8 +707,17 @@ export class AnsiUp
         txt = this.escape_txt_for_html(txt);
 
         // If colors not set, default style is used
-        if (!fragment.bold && !fragment.italic && !fragment.faint && !fragment.underline && fragment.fg === null && fragment.bg === null)
+        if (
+            !fragment.bold &&
+            !fragment.italic &&
+            !fragment.faint &&
+            !fragment.underline &&
+            !fragment.strikethrough &&
+            fragment.fg === null &&
+            fragment.bg === null
+        ) {
             return txt;
+        }
 
         let styles:string[] = [];
         let classes:string[] = [];
@@ -702,6 +730,7 @@ export class AnsiUp
         if (fragment.faint)     styles.push(this._faintStyle);
         if (fragment.italic)    styles.push(this._italicStyle);
         if (fragment.underline) styles.push(this._underlineStyle);
+        if (fragment.strikethrough) styles.push(this._strikethroughStyle);
 
         if (!this._use_classes) {
             // USE INLINE STYLES

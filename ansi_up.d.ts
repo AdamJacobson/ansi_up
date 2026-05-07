@@ -8,6 +8,7 @@ export declare class AnsiUp {
     private faint;
     private italic;
     private underline;
+    private strikethrough;
     private _use_classes;
     private _csi_regex;
     private _osc_st;
@@ -19,6 +20,7 @@ export declare class AnsiUp {
     private _faintStyle;
     private _italicStyle;
     private _underlineStyle;
+    private _strikethroughStyle;
     constructor();
     set use_classes(arg: boolean);
     get use_classes(): boolean;
@@ -34,6 +36,8 @@ export declare class AnsiUp {
     get italicStyle(): string;
     set underlineStyle(arg: string);
     get underlineStyle(): string;
+    set strikethroughStyle(arg: string);
+    get strikethroughStyle(): string;
     private setup_palettes;
     private escape_txt_for_html;
     private append_buffer;

@@ -22,6 +22,7 @@ export class AnsiUp {
         this.faint = false;
         this.italic = false;
         this.underline = false;
+        this.strikethrough = false;
         this.fg = this.bg = null;
         this._buffer = '';
         this._url_allowlist = { 'http': 1, 'https': 1 };
@@ -30,6 +31,7 @@ export class AnsiUp {
         this.faintStyle = 'opacity:0.7';
         this.italicStyle = 'font-style:italic';
         this.underlineStyle = 'text-decoration:underline';
+        this.strikethroughStyle = 'text-decoration:line-through';
     }
     set use_classes(arg) {
         this._use_classes = arg;
@@ -57,6 +59,8 @@ export class AnsiUp {
     get italicStyle() { return this._italicStyle; }
     set underlineStyle(arg) { this._underlineStyle = arg; }
     get underlineStyle() { return this._underlineStyle; }
+    set strikethroughStyle(arg) { this._strikethroughStyle = arg; }
+    get strikethroughStyle() { return this._strikethroughStyle; }
     setup_palettes() {
         this.ansi_colors =
             [
@@ -267,7 +271,16 @@ export class AnsiUp {
         return blocks.join("");
     }
     with_state(pkt) {
-        return { bold: this.bold, faint: this.faint, italic: this.italic, underline: this.underline, fg: this.fg, bg: this.bg, text: pkt.text };
+        return {
+            bold: this.bold,
+            faint: this.faint,
+            italic: this.italic,
+            underline: this.underline,
+            strikethrough: this.strikethrough,
+            fg: this.fg,
+            bg: this.bg,
+            text: pkt.text
+        };
     }
     process_ansi(pkt) {
         let sgr_cmds = pkt.text.split(';');
@@ -281,6 +294,7 @@ export class AnsiUp {
                 this.faint = false;
                 this.italic = false;
                 this.underline = false;
+                this.strikethrough = false;
             }
             else if (num === 1) {
                 this.bold = true;
@@ -294,6 +308,9 @@ export class AnsiUp {
             else if (num === 4) {
                 this.underline = true;
             }
+            else if (num === 9) {
+                this.strikethrough = true;
+            }
             else if (num === 21) {
                 this.bold = false;
             }
@@ -306,6 +323,9 @@ export class AnsiUp {
             }
             else if (num === 24) {
                 this.underline = false;
+            }
+            else if (num === 29) {
+                this.strikethrough = false;
             }
             else if (num === 39) {
                 this.fg = null;
@@ -359,8 +379,15 @@ export class AnsiUp {
         if (txt.length === 0)
             return txt;
         txt = this.escape_txt_for_html(txt);
-        if (!fragment.bold && !fragment.italic && !fragment.faint && !fragment.underline && fragment.fg === null && fragment.bg === null)
+        if (!fragment.bold &&
+            !fragment.italic &&
+            !fragment.faint &&
+            !fragment.underline &&
+            !fragment.strikethrough &&
+            fragment.fg === null &&
+            fragment.bg === null) {
             return txt;
+        }
         let styles = [];
         let classes = [];
         let fg = fragment.fg;
@@ -373,6 +400,8 @@ export class AnsiUp {
             styles.push(this._italicStyle);
         if (fragment.underline)
             styles.push(this._underlineStyle);
+        if (fragment.strikethrough)
+            styles.push(this._strikethroughStyle);
         if (!this._use_classes) {
             if (fg)
                 styles.push(`color:rgb(${fg.rgb.join(',')})`);

@@ -358,6 +358,18 @@ describe('ansi_up', function () {
         l.should.eql(expected);
       });
 
+      it('should transform a strikethrough attr;foreground to html', function () {
+        var attr = 9;
+        var fg = 32;
+        var start = "\x1B[" + attr + ";" + fg + "m " + attr + ";" + fg + " \x1B[0m";
+
+        var expected = "<span style=\"text-decoration:line-through;color:rgb(0,187,0)\"> " + attr + ";" + fg + " </span>";
+
+        var au = new AnsiUp();
+        var l = au.ansi_to_html(start);
+        l.should.eql(expected);
+      });
+
       it('should transform a bright-foreground to html', function () {
         var fg = 92;
         var start = "\x1B[" + fg + "m " + fg + " \x1B[0m";
@@ -637,6 +649,20 @@ describe('ansi_up', function () {
         var start = "\x1B[" + attr + ";" + bg + ";" + fg + "m " + attr + ";" + bg + ";" + fg + " \x1B[0m";
 
         var expected = '<span style="text-decoration:underline"' + " class=\"ansi-yellow-fg ansi-bright-green-bg\"> " + attr + ";" + bg + ";" + fg + " </span>";
+
+        var au = new AnsiUp();
+        au.use_classes = true;
+        var l = au.ansi_to_html(start);
+        l.should.eql(expected);
+      });
+
+      it('should transform a strikethrough attr;background;bright-foreground to html', function () {
+        var attr = 9;
+        var fg = 33;
+        var bg = 102;
+        var start = "\x1B[" + attr + ";" + bg + ";" + fg + "m " + attr + ";" + bg + ";" + fg + " \x1B[0m";
+
+        var expected = '<span style="text-decoration:line-through"' + " class=\"ansi-yellow-fg ansi-bright-green-bg\"> " + attr + ";" + bg + ";" + fg + " </span>";
 
         var au = new AnsiUp();
         au.use_classes = true;
